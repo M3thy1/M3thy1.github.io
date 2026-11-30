@@ -68,8 +68,8 @@ $$
 
 对某个 $z_k$ 求偏导：
 $$
-\frac{\part\mathcal{L}}{\part z_k}=-y_k+\frac{z_k}{\sum_je^{z_j}}\\
-\boxed{\frac{\part\mathcal{L}}{\part z_k}=p_k-y_k}
+\frac{\partial\mathcal{L}}{\partial z_k}=-y_k+\frac{z_k}{\sum_je^{z_j}}\\
+\boxed{\frac{\partial\mathcal{L}}{\partial z_k}=p_k-y_k}
 $$
 于是损失的梯度为：
 $$
@@ -77,12 +77,12 @@ $$
 $$
 温度可以缩放梯度：
 $$
-\frac{\part\mathcal{L}}{\part z_k}=\frac{p_k-y_k}{T}
+\frac{\partial\mathcal{L}}{\partial z_k}=\frac{p_k-y_k}{T}
 $$
 对参数 $\theta$ 求梯度，由链式法则：
 $$
-\frac{\part\mathcal{L}}{\part \theta}=\sum_{k=1}^C\frac{\part\mathcal{L}}{\part z_k}\frac{\part z_k}{\part \theta}\\
-\frac{\part\mathcal{L}}{\part \theta}=\sum_{k=1}^C(p_k-y_k)\frac{\part z_k}{\part \theta}
+\frac{\partial\mathcal{L}}{\partial \theta}=\sum_{k=1}^C\frac{\partial\mathcal{L}}{\partial z_k}\frac{\partial z_k}{\partial \theta}\\
+\frac{\partial\mathcal{L}}{\partial \theta}=\sum_{k=1}^C(p_k-y_k)\frac{\partial z_k}{\partial \theta}
 $$
 说明每个 logit 的梯度权重是「预测概率减真实标签」
 
@@ -91,13 +91,13 @@ $$
 此时需要直接使用 softmax 的导数：
 $$
 s_i=\frac{e^{z_i}}{\sum_je^{z_j}}=\mathrm{softmax}(z)\\
-\boxed{\frac{\part s_i}{\part z_j}=s_i(\delta_{ij}-s_j)}
+\boxed{\frac{\partial s_i}{\partial z_j}=s_i(\delta_{ij}-s_j)}
 $$
 雅可比矩阵：
 $$
-\boxed{\frac{\part s}{\part z}=\mathrm{diag}(s)-ss^T}
+\boxed{\frac{\partial s}{\partial z}=\mathrm{diag}(s)-ss^T}
 $$
-如果上游损失的梯度为 $g=\frac{\part L}{\part z}$，对 logits 的梯度就是：
+如果上游损失的梯度为 $g=\frac{\partial L}{\partial z}$，对 logits 的梯度就是：
 $$
-\frac{\part L}{\part z}=J^Tg=s\odot(g-(s\cdot g)\bold1)
+\frac{\partial L}{\partial z}=J^Tg=s\odot(g-(s\cdot g)\bold1)
 $$
