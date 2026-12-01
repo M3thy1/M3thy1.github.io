@@ -29,7 +29,7 @@ p_\theta(\tau)=\rho(s_0)\prod_{t=0}^{T-1}\pi_\theta(a_t\mid s_t)\,P(s_{t+1}\mid 
 $$
 这里只有策略 $\pi_\theta(a\mid s)$ 和参数 $\theta$ 有关，$\rho(s_0)$ 和 $P$ 都属于环境的一部分。
 
-对于每条轨迹，有回报 $R(\tau)=\sum_t\gamma^tr(s_t,a_t)$​ ，RL 的目标通常是最大化期望折扣回报：
+对于每条轨迹，有回报 $R(\tau)=\sum_t\gamma^tr(s_t,a_t)$​ ，RL 的目标通常是最大化期望折扣回报（奖励最大化）：
 $$
 J(\theta)=\mathbb E_{\tau\sim p_\theta}\Big[\sum_{t=0}^{T-1}\gamma^{t}r(s_t,a_t)\Big]
 $$
@@ -59,6 +59,10 @@ $$
 $$
 \nabla_\theta J(\theta)=\mathbb{E}_{\tau\sim p_\theta} \Big[R(\tau)\sum_t\nabla_\theta\log\pi_\theta(a_t\mid s_t)\Big]
 $$
+在 LLM 中，环境是确定的（生成 token 拼接的步骤是确定的），可以写成：
+$$
+\boxed{\nabla_\theta J(\theta)=\mathbb{E}_{\tau\sim \pi_\theta} \Bigg[R(\tau)\sum_t\nabla_\theta\log\pi_\theta(a_t\mid s_t)\Bigg]}
+$$
 对于里面的回报项，直觉认为第 $t$ 步的动作不该为 $t$ 之前的奖励负责。记历史 $h_t=(s_0,a_0,\dots,s_{t-1},a_{t-1},s_t)$， $t'<t$，由全期望公式：
 $$
 \mathbb E\big[\nabla_\theta\log\pi_\theta(a_t\mid s_t)r_{t'}\big]=\mathbb E\Big[r_{t'}\,\mathbb E\big[\nabla_\theta\log\pi_\theta(a_t\mid s_t)\mid h_t\big]\Big]
@@ -70,11 +74,16 @@ $$
 $$
 这部分期望为 0：
 $$
-\mathbb E_{\tau\sim p_\theta}\big[\nabla_\theta\log\pi_\theta(a_t\mid s_t)\cdot r(s_{t'},a_{t'})\big]=0
+\mathbb E_{\tau\sim \pi_\theta}\big[\nabla_\theta\log\pi_\theta(a_t\mid s_t)\cdot r(s_{t'},a_{t'})\big]=0
 $$
 因此只需要计算未来回报：
 $$
 G_t=\sum_{k=0}^{T-1-t}\gamma^{k}r(s_{t+k},a_{t+k})
 $$
-这就是因果性方差缩减
+这就是因果性方差缩减。于是策略梯度可以写成：
+$$
+\boxed{\nabla_\theta J(\theta)=\mathbb{E}_{\tau\sim \pi_\theta} \Bigg[\sum_t\nabla_\theta\log\pi_\theta(a_t\mid s_t)G_t\Bigg]}
+$$
+
+### REINFORCE
 
