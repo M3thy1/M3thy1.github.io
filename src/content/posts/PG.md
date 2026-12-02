@@ -59,7 +59,7 @@ $$
 $$
 \nabla_\theta J(\theta)=\mathbb{E}_{\tau\sim p_\theta} \Big[R(\tau)\sum_t\nabla_\theta\log\pi_\theta(a_t\mid s_t)\Big]
 $$
-在 LLM 中，环境是确定的（生成 token 拼接的步骤是确定的），可以写成：
+在 LLM 中，环境是**确定**的（生成 token 拼接的步骤是确定的），可以写成：
 $$
 \boxed{\nabla_\theta J(\theta)=\mathbb{E}_{\tau\sim \pi_\theta} \Bigg[R(\tau)\sum_t\nabla_\theta\log\pi_\theta(a_t\mid s_t)\Bigg]}
 $$
@@ -80,10 +80,37 @@ $$
 $$
 G_t=\sum_{k=0}^{T-1-t}\gamma^{k}r(s_{t+k},a_{t+k})
 $$
-这就是因果性方差缩减。于是策略梯度可以写成：
+这就是**因果性方差缩减**。于是策略梯度可以写成：
 $$
 \boxed{\nabla_\theta J(\theta)=\mathbb{E}_{\tau\sim \pi_\theta} \Bigg[\sum_t\nabla_\theta\log\pi_\theta(a_t\mid s_t)G_t\Bigg]}
 $$
 
-### REINFORCE
+抽 $N$ 条轨迹 $\tau^{(1)},\dots,\tau^{(N)}$ 进行采样，则
 
+$$
+\widehat{\nabla J}=\frac1N\sum_{i=1}^{N}\Big(\sum_t\nabla_\theta\log\pi_\theta(a^{(i)}_t\mid s^{(i)}_t)\Big)R(\tau^{(i)})
+$$
+是 $\nabla J$ 的**无偏**估计，但是方差可能很大。我们希望只有**优于预期**的动作才会强化，于是引入一个和状态有关的基线 baseline：
+$$
+\boxed{\nabla_\theta J(\theta)=\mathbb{E}_{\tau\sim \pi_\theta} \Bigg[\sum_t\nabla_\theta\log\pi_\theta(a_t\mid s_t)(G_t-b(s_t))\Bigg]}
+$$
+而引入了 baseline 后，并不会影响期望：
+$$
+\mathbb{E}_{a\sim\pi_\theta}\big[b(s)\nabla_\theta\log\pi_\theta(a\mid s)\big]=b(s)\sum_a\nabla_\theta\pi_\theta(a\mid s)=b(s)\nabla_\theta\underbrace{\sum_a\pi_\theta(a\mid s)}_{=1}=0
+$$
+记 $g=\nabla_\theta\log\pi_\theta(a\mid s)$。用 baseline $b$ 后的方差是这样的：
+$$
+\mathrm{Var}[g(R-b)]=\mathbb{E}[g^2(R-b)^2]-(\mathbb{E}[gR])^2\\=
+\mathbb{E}[g^2R^2]-2b\,\mathbb{E}[g^2R]+b^2\,\mathbb{E}[g^2]-(\mathbb{E}[gR])^2
+\\=\mathrm{Var}[gR]-2b\,\mathbb{E}[g^2R]+b^2\,\mathbb{E}[g^2]
+$$
+于是求方差的最小值：
+$$
+\frac{\partial\mathrm{Var}[g(R-b)]}{\partial b}=-2\,\mathbb{E}[g^2R]+2b\,\mathbb{E}[g^2]=0\\
+b^*=\frac{\mathbb{E}[g^2R]}{\mathbb{E}[g^2]}
+$$
+代入得到：
+$$
+\mathrm{Var}^*[g(R-b)]=\mathrm{Var}[gR]-\frac{(\mathbb{E}[g^2R])^2}{\mathbb{E}[g^2]}
+$$
+baseline 的收益依赖奖励噪声，因此 RLVR 场景下收益会比较明显
