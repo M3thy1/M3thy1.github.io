@@ -1,10 +1,10 @@
 ---
-title: 变分推断
+title: 变分推断与变分自编码器
 published: 2026-12-02
-description: ''
+description: '没写完呢'
 image: ''
-tags: []
-category: ''
+tags: [ML, VAE, VI, Math]
+category: 'DL'
 draft: false 
 lang: ''
 ---
@@ -71,7 +71,51 @@ q^* = \arg\max_{q\in\mathcal Q}\ \Big\{\mathbb E_q[\log p(x,z)]-\mathbb E_q[\log
 $$
 但是仍然存在问题：
 
-- $\mathbb E_q[\log p(x,z)]=\int q(z)\log p(x,z)dz$ 在高维无闭式解，期望算不出。
+- $\mathbb E_q[\log p(x,z)]=\int q(z)\log p(x,z)\mathrm{d}z$ 在高维无闭式解，期望算不出。
 - $\mathcal Q$ 是分布族，即使参数化，目标函数关于参数一般也非凹，没有全局最优保证。
 
-于是可以限制 $\mathcal Q$ 的结构
+于是可以限制 $\mathcal Q$ 的结构，或者参数化 $q_\theta$ 并用随机梯度。
+
+### 参数化近似族和随机梯度
+
+最大化 $\mathcal L(\theta)=\mathbb E_{q_\theta}[f(z)]$，其中 $f(z)=\log p(x,z)-\log q_\theta(z)$，很容易想到用梯度上升。
+$$
+\nabla_\theta\int q_\theta(z)f(z)\,\mathrm{d}z=\int\big(\nabla_\theta q_\theta(z)\big)f(z)\,\mathrm{d}z+\int q_\theta(z)\nabla_\theta f(z)\,\mathrm{d}z
+$$
+
+#### 分数函数估计器
+
+第一项，可以用 REINFORCE，经典的对数求导和用基线降低方差：
+$$
+\nabla_\theta\mathbb E_{q_\theta}[f]
+=\int q_\theta(z)\,\nabla_\theta\log q_\theta(z)\,f(z)\,\mathrm{d}z
+=\mathbb E_{q_\theta}\big[f(z)\,\nabla_\theta\log q_\theta(z)\big]\\
+\mathbb E_{q_\theta}\big[b\,\nabla_\theta\log q_\theta\big]
+=b\int q_\theta\nabla_\theta\log q_\theta\,\mathrm{d}z
+=b\int\nabla_\theta q_\theta\,\mathrm{d}z
+=b\,\nabla_\theta\underbrace{\int q_\theta\,\mathrm{d}z}_{=1}=0
+$$
+于是得到无偏估计量 $\hat g_b=(f(z)-b)\nabla_\theta\log q_\theta$
+
+#### 重参数化估计器
+
+第二项，需要用到 pathwise 路径导数估计方法。
+
+如果 $q_\theta$ 能从不依赖 $\theta$ 的固定噪声经过一个可微变换得到，就可以彻底绕开"分布随参数移动"这一难点。设
+$$
+z=g_\theta(\varepsilon),\qquad \varepsilon\sim p(\varepsilon)\ \ (\text{与 }\theta\text{ 无关}),
+$$
+则 $q_\theta$ 是 $p(\varepsilon)$ 在 $g_\theta$ 下的推前分布，于是
+$$
+\mathbb E_{q_\theta}[f(z)]=\int f\big(g_\theta(\varepsilon)\big)\,p(\varepsilon)\,\mathrm{d}\varepsilon
+$$
+现在测度 $p(\varepsilon)$ 与 $\theta$ 无关，由链式法则：
+$$
+\nabla_\theta\mathbb E_{q_\theta}[f]=\mathbb E_{p(\varepsilon)}\big[\nabla_\theta f(g_\theta(\varepsilon))\big]
+=\mathbb E_{p(\varepsilon)}\Big[\big(\nabla_z f(z)\big)^\top \frac{\partial g_\theta(\varepsilon)}{\partial\theta}\Big]\Big|_{z=g_\theta(\varepsilon)}
+$$
+取 $z=\mu+\sigma\odot\varepsilon$，$\varepsilon\sim\mathcal N(0,I)$，则
+$$
+\nabla_\mu f=\nabla_z f,\qquad \nabla_\sigma f=\nabla_z f\odot\varepsilon
+$$
+变分推断的全部误差都来自分布族 $\mathcal Q$ 的限制，而不是来自算法。
