@@ -1,7 +1,7 @@
 ---
 title: 文件包含漏洞
-published: 2026-12-29
-description: '5年前学的CTF，朝花夕拾。来看看古人是怎么打CTF的'
+published: 2026-12-18
+description: '21学的CTF，朝花夕拾。来看看古人是怎么打CTF的'
 image: ''
 tags: [Web安全, CTF, PHP]
 category: 'Web安全'
@@ -153,7 +153,7 @@ zip 协议：php5.2.x 需要绝对路径
 
 ### phar://
 
-[Phar反序列化](./phpus)
+[Phar反序列化](../phpus)
  使用条件：`allow_url_include=On、allow_url_fopen=On`
  PHP>5.3
 
@@ -167,7 +167,7 @@ include_once()通过php_sys_lstat()获取文件路径，即lstat()，最多解�
 
 ## session包含
 
-[Session反序列化](./phpus)
+[Session反序列化](../phpus)
  会话机制(session)在PHP中用于保持用户连续访问Web应用时的相关数据。
 
 ```
