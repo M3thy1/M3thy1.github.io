@@ -5,6 +5,8 @@ export const id: Translation = {
 	[Key.home]: "Beranda",
 	[Key.about]: "Tentang",
 	[Key.archive]: "Arsip",
+	[Key.friends]: "Tautan teman",
+	[Key.friendsEmpty]: "Belum ada tautan.",
 	[Key.search]: "Cari",
 
 	[Key.tags]: "Tag",

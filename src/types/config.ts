@@ -48,6 +48,7 @@ export enum LinkPreset {
 	Home = 0,
 	Archive = 1,
 	About = 2,
+	Friends = 3,
 }
 
 export type NavBarLink = {
@@ -58,6 +59,13 @@ export type NavBarLink = {
 
 export type NavBarConfig = {
 	links: (NavBarLink | LinkPreset)[];
+};
+
+export type FriendLink = {
+	name: string;
+	url: string;
+	description?: string;
+	avatar?: string;
 };
 
 export type ProfileConfig = {

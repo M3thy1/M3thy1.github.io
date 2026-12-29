@@ -5,6 +5,8 @@ export const zh_TW: Translation = {
 	[Key.home]: "首頁",
 	[Key.about]: "關於",
 	[Key.archive]: "彙整",
+	[Key.friends]: "友鏈",
+	[Key.friendsEmpty]: "目前沒有友鏈。",
 	[Key.search]: "搜尋",
 
 	[Key.tags]: "標籤",

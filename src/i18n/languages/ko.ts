@@ -5,6 +5,8 @@ export const ko: Translation = {
 	[Key.home]: "홈",
 	[Key.about]: "소개",
 	[Key.archive]: "아카이브",
+	[Key.friends]: "이웃 블로그",
+	[Key.friendsEmpty]: "아직 등록된 링크가 없습니다.",
 	[Key.search]: "검색",
 
 	[Key.tags]: "태그",

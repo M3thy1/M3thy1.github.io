@@ -1,5 +1,6 @@
 import type {
 	ExpressiveCodeConfig,
+	FriendLink,
 	LicenseConfig,
 	NavBarConfig,
 	ProfileConfig,
@@ -44,13 +45,18 @@ export const navBarConfig: NavBarConfig = {
 		LinkPreset.Home,
 		LinkPreset.Archive,
 		LinkPreset.About,
-		{
-			name: "GitHub",
-			url: "https://github.com/saicaca/fuwari", // Internal links should not include the base path, as it is automatically added
-			external: true, // Show an external link icon and will open in a new tab
-		},
+		LinkPreset.Friends,
+		// {
+		// 	name: "GitHub",
+		// 	url: "https://github.com/saicaca/fuwari", // Internal links should not include the base path, as it is automatically added
+		// 	external: true, // Show an external link icon and will open in a new tab
+		// },
 	],
 };
+
+// Add entries with name and url, plus an optional description and avatar.
+// Avatar paths follow the same convention as profileConfig.avatar.
+export const friendLinks: FriendLink[] = [];
 
 export const profileConfig: ProfileConfig = {
 	avatar: "assets/images/mossy.jpg", // Relative to the /src directory. Relative to the /public directory if it starts with '/'

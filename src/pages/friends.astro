@@ -1,0 +1,51 @@
+---
+import ImageWrapper from "@components/misc/ImageWrapper.astro";
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { Icon } from "astro-icon/components";
+import { friendLinks } from "../config";
+
+const title = i18n(I18nKey.friends);
+---
+
+<MainGridLayout title={title}>
+    <section class="card-base px-5 py-7 sm:px-9" aria-labelledby="friends-title">
+        <h1 id="friends-title" class="flex items-center gap-3 text-2xl font-bold text-90">
+            <Icon name="fa6-solid:link" class="size-5 text-[var(--btn-content)]" aria-hidden="true" />
+            {title}
+        </h1>
+
+        {friendLinks.length > 0 ? (
+            <ul class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {friendLinks.map(({ name, url, description, avatar }) => (
+                    <li class="min-w-0">
+                        <a
+                            href={url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="group flex h-full items-start gap-3 rounded-xl border border-[var(--line-divider)] p-4 transition hover:bg-[var(--btn-card-bg-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--btn-content)]"
+                        >
+                            {avatar ? (
+                                <ImageWrapper src={avatar} alt="" class="size-11 shrink-0 rounded-full bg-[var(--btn-regular-bg)]" />
+                            ) : (
+                                <span class="flex size-11 shrink-0 items-center justify-center rounded-full bg-[var(--btn-regular-bg)] text-[var(--btn-content)]" aria-hidden="true">
+                                    <Icon name="fa6-solid:globe" class="size-5" />
+                                </span>
+                            )}
+                            <span class="min-w-0 flex-1">
+                                <span class="block break-words font-bold text-90 group-hover:text-[var(--btn-content)]">{name}</span>
+                                {description && <span class="mt-1 block break-words text-sm text-75">{description}</span>}
+                            </span>
+                            <Icon name="fa6-solid:arrow-up-right-from-square" class="mt-1 size-3 shrink-0 text-50" aria-hidden="true" />
+                        </a>
+                    </li>
+                ))}
+            </ul>
+        ) : (
+            <p class="mt-6 rounded-xl border border-dashed border-[var(--line-divider)] px-4 py-10 text-center text-sm text-75">
+                {i18n(I18nKey.friendsEmpty)}
+            </p>
+        )}
+    </section>
+</MainGridLayout>

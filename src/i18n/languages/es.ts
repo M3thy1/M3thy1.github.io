@@ -5,6 +5,8 @@ export const es: Translation = {
 	[Key.home]: "Inicio",
 	[Key.about]: "Sobre mí",
 	[Key.archive]: "Archivo",
+	[Key.friends]: "Enlaces amigos",
+	[Key.friendsEmpty]: "Todavía no hay enlaces.",
 	[Key.search]: "Buscar",
 
 	[Key.tags]: "Etiquetas",
