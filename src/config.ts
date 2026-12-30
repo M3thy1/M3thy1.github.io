@@ -56,7 +56,14 @@ export const navBarConfig: NavBarConfig = {
 
 // Add entries with name and url, plus an optional description and avatar.
 // Avatar paths follow the same convention as profileConfig.avatar.
-export const friendLinks: FriendLink[] = [];
+export const friendLinks: FriendLink[] = [
+	{
+		"name": "杨焱の个人页站点",
+		"url": "https://yangyanot.top/",
+		"description": "一只小猫的个人介绍页",
+		"avatar": "https://yangyanot.top/images/Avatar.jpg"
+	},
+];
 
 export const profileConfig: ProfileConfig = {
 	avatar: "assets/images/mossy.jpg", // Relative to the /src directory. Relative to the /public directory if it starts with '/'
