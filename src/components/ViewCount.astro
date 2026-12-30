@@ -1,0 +1,13 @@
+---
+interface Props {
+	scope: "site" | "page";
+	label: string;
+	class?: string;
+}
+
+const { scope, label, class: className } = Astro.props;
+---
+
+<span class={className} data-view-count={scope} data-pagefind-ignore hidden>
+    {label} <span data-view-count-value></span>
+</span>

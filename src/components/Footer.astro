@@ -2,6 +2,7 @@
 
 import { profileConfig } from "../config";
 import { url } from "../utils/url-utils";
+import ViewCount from "./ViewCount.astro";
 
 const currentYear = new Date().getFullYear();
 ---
@@ -17,5 +18,6 @@ const currentYear = new Date().getFullYear();
         Powered by
         <a class="transition link text-[var(--primary)] font-medium" target="_blank" href="https://astro.build">Astro</a> &
         <a class="transition link text-[var(--primary)] font-medium" target="_blank" href="https://github.com/saicaca/fuwari">Fuwari</a>
+        <div><ViewCount scope="site" label="全站访问量" /></div>
     </div>
 </div>

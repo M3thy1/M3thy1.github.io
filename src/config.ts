@@ -53,7 +53,15 @@ export const navBarConfig: NavBarConfig = {
 		// },
 	],
 };
-
+export const selfLink = {
+    name: "沫希的摸鱼区",
+    url: "https://m3thy1.github.io/",
+    description: "和我一起认识世界吧～",
+    avatar: "https://m3thy1.github.io/avatar.jpg"
+};
+export const selfLinkYaml = Object.entries(selfLink)
+    .map(([key, value]) => `${key}: ${JSON.stringify(value)}`)
+    .join("\n");
 // Add entries with name and url, plus an optional description and avatar.
 // Avatar paths follow the same convention as profileConfig.avatar.
 export const friendLinks: FriendLink[] = [
@@ -68,14 +76,14 @@ export const friendLinks: FriendLink[] = [
 export const profileConfig: ProfileConfig = {
 	avatar: "assets/images/mossy.jpg", // Relative to the /src directory. Relative to the /public directory if it starts with '/'
 	name: "沫希Mossy",
-	bio: "随便写点, kk",
+	bio: "和我一起认识世界吧～",
 	links: [
 		{
 			name: "Twitter",
 			icon: "fa6-brands:twitter", // Visit https://icones.js.org/ for icon codes
 			// You will need to install the corresponding icon set if it's not already included
 			// `pnpm add @iconify-json/<icon-set-name>`
-			url: "https://twitter.com/m3thy1_ovo",
+			url: "https://x.com/m3thy1_ovo",
 		},
 		{
 			name: "Steam",

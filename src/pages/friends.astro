@@ -4,7 +4,7 @@ import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
 import { Icon } from "astro-icon/components";
-import { friendLinks } from "../config";
+import { friendLinks, selfLink, selfLinkYaml } from "../config";
 
 const title = i18n(I18nKey.friends);
 ---
@@ -48,4 +48,65 @@ const title = i18n(I18nKey.friends);
             </p>
         )}
     </section>
+    <section class="card-base mt-4 px-5 py-7 sm:px-9" aria-labelledby="self-link-title">
+        <h2 id="self-link-title" class="flex items-center gap-3 text-xl font-bold text-90">
+            <Icon name="fa6-solid:address-card" class="size-5 text-[var(--btn-content)]" aria-hidden="true" />
+            我的友链
+        </h2>
+
+        <p class="mt-3 text-sm leading-relaxed text-75">欢迎交换友链，以下是本站的友链信息。</p>
+
+        <!-- 友链预览 -->
+        <a href={selfLink.url} target="_blank" rel="noopener noreferrer" class="group mt-5 flex items-center gap-4 rounded-xl border border-[var(--line-divider)] p-4 transition hover:bg-[var(--btn-card-bg-hover)]">
+            <ImageWrapper src={selfLink.avatar} alt="" class="size-12 shrink-0 rounded-full bg-[var(--btn-regular-bg)]" />
+
+            <span class="min-w-0 flex-1">
+                <span class="block break-words font-bold text-90 group-hover:text-[var(--btn-content)]">{selfLink.name}</span>
+                <span class="mt-1 block break-words text-sm text-75">{selfLink.description}</span>
+            </span>
+
+            <Icon name="fa6-solid:arrow-up-right-from-square" class="size-3 shrink-0 text-50" aria-hidden="true" />
+        </a>
+
+        <!-- YAML 配置 -->
+        <div class="mt-4 overflow-hidden rounded-xl border border-[var(--line-divider)] bg-[var(--btn-regular-bg)]">
+            <div class="flex items-center justify-between border-b border-[var(--line-divider)] px-4 py-2">
+                <span class="font-mono text-xs text-50">YAML</span>
+
+                <button id="copy-self-link" type="button" data-content={selfLinkYaml} class="flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-medium text-[var(--btn-content)] transition hover:bg-[var(--btn-card-bg-hover)]">
+                    <Icon name="fa6-regular:copy" class="size-3" aria-hidden="true" />
+                    <span data-copy-label aria-live="polite">复制配置</span>
+                </button>
+            </div>
+
+            <pre class="overflow-x-auto whitespace-pre-wrap break-all p-4 font-mono text-sm leading-relaxed text-75"><code>{selfLinkYaml}</code></pre>
+        </div>
+    </section>
 </MainGridLayout>
+<script>
+    document.addEventListener("click", async (event) => {
+        if (!(event.target instanceof Element)) return;
+
+        const button = event.target.closest<HTMLButtonElement>(
+            "#copy-self-link"
+        );
+
+        if (!button) return;
+
+        const content = button.dataset.content;
+        const label = button.querySelector("[data-copy-label]");
+
+        if (!content || !label) return;
+
+        try {
+            await navigator.clipboard.writeText(content);
+            label.textContent = "已复制";
+        } catch {
+            label.textContent = "复制失败";
+        }
+
+        setTimeout(() => {
+            label.textContent = "复制配置";
+        }, 2000);
+    });
+</script>
