@@ -1,5 +1,8 @@
 ---
 import path from "node:path";
+import PostLinks from "@components/PostLinks.astro";
+import WikiContent from "@components/WikiContent.astro";
+import { getPostLinks } from "@utils/post-links";
 import License from "@components/misc/License.astro";
 import Markdown from "@components/misc/Markdown.astro";
 import ViewCount from "@components/ViewCount.astro";
@@ -17,16 +20,15 @@ import { formatDateToYYYYMMDD } from "../../utils/date-utils";
 
 export async function getStaticPaths() {
 	const blogEntries = await getSortedPosts();
+	const graph = await getPostLinks(blogEntries);
 	return blogEntries.map((entry) => ({
 		params: { slug: entry.slug },
-		props: { entry },
+		props: { entry, links: graph.get(entry.slug)! },
 	}));
 }
 
-const { entry } = Astro.props;
-const { Content, headings } = await entry.render();
-
-const { remarkPluginFrontmatter } = await entry.render();
+const { entry, links } = Astro.props;
+const { Content, headings, remarkPluginFrontmatter } = await entry.render();
 
 const jsonLd = {
 	"@context": "https://schema.org",
@@ -105,9 +107,10 @@ const jsonLd = {
 
 
             <Markdown class="mb-6 markdown-content onload-animation">
-                <Content />
+                <WikiContent hrefs={links.hrefs}><Content /></WikiContent>
             </Markdown>
 
+            <PostLinks links={links} />
             {licenseConfig.enable && <License title={entry.data.title} slug={entry.slug} pubDate={entry.data.published} class="mb-6 rounded-xl license-container onload-animation"></License>}
 
         </div>

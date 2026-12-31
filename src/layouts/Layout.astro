@@ -3,6 +3,7 @@ import "@fontsource/roboto/400.css";
 import "@fontsource/roboto/500.css";
 import "@fontsource/roboto/700.css";
 
+import ReadingTools from "@components/ReadingTools.astro";
 import ConfigCarrier from "@components/ConfigCarrier.astro";
 import { profileConfig, siteConfig } from "@/config";
 import {
@@ -19,6 +20,9 @@ import { defaultFavicons } from "../constants/icon";
 import type { Favicon } from "../types/config";
 import { pathsEqual, url } from "../utils/url-utils";
 import "katex/dist/katex.css";
+import "../styles/variables.styl";
+import "../styles/global.css";
+import "../styles/markdown-extend.styl";
 
 interface Props {
 	title?: string;
@@ -152,6 +156,7 @@ const bannerOffset =
 		  data-overlayscrollbars-initialize
 	>
 		<ConfigCarrier></ConfigCarrier>
+		<ReadingTools />
 		<slot />
 
 		<!-- increase the page height during page transition to prevent the scrolling animation from jumping -->
@@ -197,6 +202,7 @@ const bannerOffset =
 <script>
 import 'overlayscrollbars/overlayscrollbars.css';
 import '../scripts/page-views';
+import '../scripts/writing-calendar';
 import {
 	OverlayScrollbars,
 	// ScrollbarsHidingPlugin,

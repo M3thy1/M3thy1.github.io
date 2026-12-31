@@ -1,0 +1,31 @@
+---
+import { getPostUrlBySlug } from "@utils/url-utils";
+import type { WikiLinks } from "@utils/wiki-links";
+import { Icon } from "astro-icon/components";
+
+interface Props {
+    links: WikiLinks;
+}
+const { outgoing, incoming } = Astro.props.links;
+const groups = [
+    ["本文引用", outgoing, "fa6-solid:arrow-up-right-from-square"],
+    ["引用本文", incoming, "fa6-solid:link"],
+] as const;
+---
+{(outgoing.length > 0 || incoming.length > 0) &&
+    <nav data-mentions aria-label="双向链接" class="mb-6 grid gap-5 border-t border-dashed border-[var(--line-divider)] pt-5 sm:grid-cols-2">
+        {groups.map(([label, entries, icon]) => (
+            <div>
+                <h2 class="mb-2 flex items-center gap-2 font-bold text-90">
+                    <Icon name={icon} class="size-4 text-[var(--btn-content)]" />{label}
+                    <span class="text-sm font-normal text-50">{entries.length}</span>
+                </h2>
+                {entries.length ? <ul>
+                    {entries.map(post => (
+                        <li><a class="block break-words py-1 text-sm text-[var(--btn-content)] hover:underline" href={getPostUrlBySlug(post.slug)}>{post.title}</a></li>
+                    ))}
+                </ul> : <p class="text-sm text-50">暂无</p>}
+            </div>
+        ))}
+    </nav>
+}

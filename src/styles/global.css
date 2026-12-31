@@ -1,0 +1,12 @@
+/* Markdown uses @apply with components defined in main.css. */
+@import "./main.css";
+@import "./markdown.css";
+@import "./expressive-code.css";
+@import "./photoswipe.css";
+@import "./scrollbar.css";
+@import "./transition.css";
+
+/* The lazy scrollbar wrapper already supplies the formula's vertical margins. */
+.custom-md .katex-display-container .katex-display {
+    margin: 0;
+}

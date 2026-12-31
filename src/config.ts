@@ -44,6 +44,8 @@ export const navBarConfig: NavBarConfig = {
 	links: [
 		LinkPreset.Home,
 		LinkPreset.Archive,
+		{ name: "实验室", url: "/lab/" },
+		{ name: "统计", url: "/stats/" },
 		LinkPreset.About,
 		LinkPreset.Friends,
 		// {

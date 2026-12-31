@@ -1,0 +1,25 @@
+---
+import type { WikiLinks } from "@utils/wiki-links";
+
+interface Props {
+    hrefs: WikiLinks["hrefs"];
+}
+
+// Only substitute markers created by remark. Markdown has already escaped the labels.
+const { hrefs } = Astro.props;
+const html = await Astro.slots.render("default");
+const resolved = html.replace(/<wiki-ref href="#wiki-ref-(\d+)">([\s\S]*?)<\/wiki-ref>/g,
+    (_, id, label) => {
+        const href = hrefs[Number(id)];
+        if (!href) return `<span class="wiki-missing" title="未找到对应的文章或段落">${label}</span>`;
+        const safe = href.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;");
+        return `<a class="wiki-link" href="${safe}">${label}</a>`;
+    });
+---
+<Fragment set:html={resolved} />
+<style is:global>
+    .wiki-missing {
+        text-decoration: underline dotted var(--primary);
+        text-underline-offset: .25em;
+    }
+</style>

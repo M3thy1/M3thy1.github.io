@@ -1,0 +1,137 @@
+---
+import ViewCount from "@components/ViewCount.astro";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { getSortedPosts } from "@utils/content-utils";
+import { formatDateToYYYYMMDD } from "@utils/date-utils";
+import { calendarHalf, frequency } from "@utils/statistics";
+import { getCategoryUrl, getPostUrlBySlug, getTagUrl } from "@utils/url-utils";
+import { Icon } from "astro-icon/components";
+
+const posts = (await getSortedPosts()).filter(post => !post.data.draft);
+const metrics = await Promise.all(posts.map(async post => (await post.render()).remarkPluginFrontmatter));
+const categories = frequency(posts.map(p => p.data.category?.trim() || "未分类"));
+const tags = frequency(posts.flatMap(p => [...new Set(p.data.tags)]));
+const totals = [
+    ["文章", posts.length, "fa6-solid:pen-nib"],
+    ["总字数", metrics.reduce((sum, m) => sum + m.words, 0), "fa6-solid:font"],
+    ["阅读分钟", metrics.reduce((sum, m) => sum + m.minutes, 0), "fa6-regular:clock"],
+    ["标签", tags.length, "fa6-solid:hashtag"],
+] as const;
+const days = new Map<string, string[]>();
+for (const post of posts) {
+    const date = formatDateToYYYYMMDD(post.data.published);
+    if (!days.has(date)) days.set(date, []);
+    days.get(date)!.push(post.data.title);
+}
+const years = [...new Set(posts.map(p => p.data.published.getUTCFullYear()))];
+const halves = [0, 6] as const;
+---
+<MainGridLayout title="统计">
+    <section class="card-base px-5 py-7 sm:px-9">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <h1 class="flex items-center gap-3 text-2xl font-bold text-90">
+                <Icon name="fa6-solid:chart-simple" class="size-5 text-[var(--btn-content)]" />统计
+            </h1>
+            <ViewCount scope="site" label="全站访问量" class="text-sm text-75" />
+        </div>
+        <dl class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {totals.map(([label, value, icon]) => (
+                <div class="rounded-xl bg-[var(--btn-regular-bg)] p-4">
+                    <dt class="flex items-center gap-2 text-sm text-75">
+                        <Icon name={icon} class="size-4 text-[var(--btn-content)]" />{label}
+                    </dt>
+                    <dd class="mt-1 text-2xl font-bold tabular-nums text-90">{value.toLocaleString("zh-CN")}</dd>
+                </div>
+            ))}
+        </dl>
+    </section>
+    {posts.length === 0 ? <p class="card-base mt-4 p-8 text-center text-75">还没有发布文章。</p> :
+    <>
+        <writing-calendar class="card-base mt-4 block px-5 py-7 sm:px-9">
+            <div class="flex items-center justify-between">
+                <h2 class="text-xl font-bold text-90">写作热力图</h2>
+                {years.length > 1 ?
+                    <select class="rounded-lg bg-[var(--btn-regular-bg)] px-3 py-1 text-75" aria-label="选择年份">
+                        {years.map(year => <option value={year}>{year} 年</option>)}
+                    </select> : <span class="font-medium text-75">{years[0]} 年</span>}
+            </div>
+            {years.map((year, index) => (
+                <section hidden={index !== 0} data-year={year}>
+                    <div class="mt-5 grid gap-4 md:grid-cols-2">
+                        {halves.map(start => (
+                            <div>
+                                <div class="mb-2 grid grid-cols-6 text-xs text-50">
+                                    {Array.from({length: 6}, (_, i) => <span>{start + i + 1}月</span>)}
+                                </div>
+                                <div class="calendar">
+                                    {calendarHalf(year, start, days).map(cell => !cell ? <div /> :
+                                        <div data-day={cell.date} class="day" data-level={Math.min(cell.titles.length, 3)}>
+                                            {cell.titles.length > 0 &&
+                                                <button type="button" class="block h-full w-full rounded-sm"
+                                                    title={[cell.date, ...cell.titles].join(" · ")}
+                                                    aria-label={cell.date + " 发布 " + cell.titles.length + " 篇"}
+                                                    aria-pressed="false"></button>}
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                    <div class="mt-4 flex flex-wrap items-center justify-between gap-2 text-sm text-75">
+                        <span>全年发布 {posts.filter(p => p.data.published.getUTCFullYear() === year).length} 篇</span>
+                        <div class="flex items-center gap-1.5 text-xs">
+                            少{[0, 1, 2, 3].map(level => <span class="day size-3" data-level={level} />)}多
+                        </div>
+                    </div>
+                </section>
+            ))}
+            <div class="mt-4 border-t border-[var(--line-divider)] pt-4 text-sm text-75" aria-live="polite">
+                <span data-hint>点选有颜色的日期，查看当天发布的文章。</span>
+                {posts.map(post => {
+                    const date = formatDateToYYYYMMDD(post.data.published);
+                    return <div hidden data-date={date}>
+                        <a class="flex flex-wrap items-center gap-x-4 py-1 hover:text-[var(--btn-content)]" href={getPostUrlBySlug(post.slug)}>
+                            <time class="tabular-nums text-50">{date}</time>
+                            {post.data.title}
+                        </a>
+                    </div>;
+                })}
+            </div>
+        </writing-calendar>
+        <div class="mt-4 grid gap-4 md:grid-cols-2">
+            <section class="card-base px-5 py-7 sm:px-8">
+                <h2 class="mb-5 text-xl font-bold text-90">分类分布</h2>
+                {categories.map(([name, count]) => (
+                    <a class="mt-4 block text-sm text-75 hover:text-[var(--btn-content)]" href={getCategoryUrl(name)}>
+                        <span class="flex justify-between gap-2">{name}<span>{count} 篇</span></span>
+                        <span class="mt-2 block overflow-hidden rounded-full bg-[var(--btn-regular-bg)]">
+                            <span class="block h-2 rounded-full bg-[var(--primary)]" style={{width: count / posts.length * 100 + "%"}}></span>
+                        </span>
+                    </a>
+                ))}
+            </section>
+            <section class="card-base px-5 py-7 sm:px-8">
+                <h2 class="mb-5 text-xl font-bold text-90">文章标签</h2>
+                <div class="flex flex-wrap gap-2">
+                    {tags.map(([name, count]) => (
+                        <a href={getTagUrl(name)} class="btn-regular gap-2 rounded-lg px-2.5 py-1.5 text-sm">{name}<span class="text-xs">{count}</span></a>
+                    ))}
+                </div>
+            </section>
+        </div>
+    </>}
+</MainGridLayout>
+<style>
+    .calendar {
+        display: grid;
+        grid-template-rows: repeat(7, 1fr);
+        grid-auto-flow: column;
+        grid-auto-columns: 1fr;
+        gap: 3px;
+    }
+    .day { aspect-ratio: 1; border-radius: 3px; background: var(--btn-regular-bg); }
+    .day[data-level="1"] { background: var(--primary); }
+    .day[data-level="2"] { background: oklch(.57 .15 var(--hue)); }
+    .day[data-level="3"] { background: oklch(.44 .15 var(--hue)); }
+    .day button:is(:hover, :focus-visible, [aria-pressed="true"]) { outline: 2px solid var(--btn-content); outline-offset: 1px; }
+</style>

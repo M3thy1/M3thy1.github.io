@@ -1,0 +1,13 @@
+<div hidden id="reading-progress" role="progressbar" aria-label="文章阅读进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"
+    class="pointer-events-none fixed inset-x-0 top-0 z-[70] h-[3px] origin-left bg-[var(--primary)]"></div>
+<aside hidden id="reading-resume" aria-label="上次阅读位置" data-pagefind-ignore
+    class="fixed inset-x-3 bottom-6 z-[60] mx-auto w-fit max-w-[calc(100%-1.5rem)] rounded-2xl border border-[var(--line-divider)] bg-[var(--float-panel-bg)] shadow-xl">
+    <div class="flex flex-wrap items-center justify-center gap-2 p-2 pl-4 text-sm">
+        <span class="mr-1 text-75">上次读到 <strong class="tabular-nums text-90"></strong></span>
+        <button type="button" class="btn-regular rounded-xl px-3 py-2 font-bold" data-continue>继续阅读</button>
+        <button type="button" class="btn-plain rounded-xl px-2 py-2" data-dismiss>从头读</button>
+    </div>
+</aside>
+<script>
+    import "../scripts/reading";
+</script>

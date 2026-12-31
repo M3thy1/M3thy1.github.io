@@ -39,7 +39,7 @@ $$
 $$
 p_\mathrm{data}(x,y)=\frac1N\sum_{i=1}^N\bold1[(x,y)=(x_i,y_i)].
 $$
-于是就有损失的期望形式，可以发现就是交叉熵损失：
+于是就有损失的期望形式，可以发现就是[[softmax#最大似然与交叉熵|交叉熵损失]]：
 $$
 \boxed{\mathcal{L}_\mathrm{SFT}=-\mathbb{E}_{(x,y)\sim p_\mathrm{data}}\Big[\sum_{t=1}^T \log p_\theta(y_t\mid x,y_{<t})\Big]}
 $$

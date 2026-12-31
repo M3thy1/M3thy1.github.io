@@ -20,6 +20,7 @@ import { pluginLanguageBadge } from "./src/plugins/expressive-code/language-badg
 import { AdmonitionComponent } from "./src/plugins/rehype-component-admonition.mjs";
 import { GithubCardComponent } from "./src/plugins/rehype-component-github-card.mjs";
 import { parseDirectiveNode } from "./src/plugins/remark-directive-rehype.js";
+import { remarkWikiLinks } from "./src/plugins/remark-wiki-links.ts";
 import { remarkExcerpt } from "./src/plugins/remark-excerpt.js";
 import { remarkReadingTime } from "./src/plugins/remark-reading-time.mjs";
 import { pluginCustomCopyButton } from "./src/plugins/expressive-code/custom-copy-button.js";
@@ -29,7 +30,7 @@ import componentStyles from "./src/plugins/vite-component-styles.mjs";
 export default defineConfig({
 	site: "https://m3thy1.github.io/",
 	base: "/",
-	trailingSlash: "always",
+	trailingSlash: "ignore", // Let slashless unknown paths reach the custom 404 as well.
 	integrations: [
 		tailwind({
 			nesting: true,
@@ -106,6 +107,7 @@ export default defineConfig({
 	markdown: {
 		remarkPlugins: [
 			remarkMath,
+			remarkWikiLinks,
 			remarkReadingTime,
 			remarkExcerpt,
 			remarkGithubAdmonitionsToDirectives,
